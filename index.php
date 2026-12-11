@@ -14,9 +14,10 @@ $userEmail = strtolower(trim($_SESSION['user_email']));
 // Put admin PUP webmail(s) here so eligible accounts can use Admin View
 $adminEmails = [
   'admin@iskolarngbayan.pup.edu.ph',
-  'juancarlosilim@iskolarngbayan.pup.edu.ph'
+  'juancarlosilim@iskolarngbayan.pup.edu.ph',
+  'userexample@iskolarngbayan.pup.edu.ph'
 ];
-$isAdminAccount = in_array($userEmail, $adminEmails);
+$isAdminAccount = in_array($userEmail, $adminEmails, true);
 
 // Allow login/form or query param to pick 'student' or 'admin' for admin-eligible accounts
 if ($isAdminAccount) {
@@ -313,12 +314,25 @@ $reports = readJsonData($reportsFile);
 $supportMsgs = readJsonData($supportFile);
 
 // Make sure the logged-in user has an entry in users.json
+$usersChanged = false;
 if (!isset($users[$userEmail])) {
   $users[$userEmail] = getProfileData($users, $userEmail, $userName);
-  writeJsonData($usersFile, $users);
+  if (in_array($userEmail, ['juancarlosilim@iskolarngbayan.pup.edu.ph', 'userexample@iskolarngbayan.pup.edu.ph'], true)) {
+    $users[$userEmail]['guidelines_accepted'] = true;
+    $users[$userEmail]['guidelines_accepted_at'] = date('Y-m-d H:i:s');
+  }
+  $usersChanged = true;
 } else {
+  if (in_array($userEmail, ['juancarlosilim@iskolarngbayan.pup.edu.ph', 'userexample@iskolarngbayan.pup.edu.ph'], true) && empty($users[$userEmail]['guidelines_accepted'])) {
+    $users[$userEmail]['guidelines_accepted'] = true;
+    $users[$userEmail]['guidelines_accepted_at'] = date('Y-m-d H:i:s');
+    $usersChanged = true;
+  }
   $userName = $users[$userEmail]['username'] ?: $userName;
   $_SESSION['user_name'] = $userName;
+}
+if ($usersChanged) {
+  writeJsonData($usersFile, $users);
 }
 
 $currentUser = getProfileData($users, $userEmail, $userName);
@@ -425,6 +439,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
           if (!$hasInvalidFile) {
             for ($i = 0; $i < $fileCount; $i++) {
               if ($_FILES['item_images']['error'][$i] == UPLOAD_ERR_OK) {
+                $tmpName = $_FILES['item_images']['tmp_name'][$i];
                 $ext = strtolower(pathinfo($_FILES['item_images']['name'][$i], PATHINFO_EXTENSION));
                 $fileName = uniqid('scrap_') . '_' . $i . '.' . $ext;
                 $targetPath = $uploadDir . $fileName;

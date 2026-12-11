@@ -9,8 +9,15 @@ if (!empty($_SESSION['user_email'])) {
 
 $error_message = '';
 $notice_message = '';
-$otpBypassEmails = [
-    'sharmainemariecruz@iskolarngbayan.pup.edu.ph' => 'Anon Isko',
+$otpBypassAccounts = [
+    'userexample@iskolarngbayan.pup.edu.ph' => [
+        'name' => 'User Example',
+        'role_mode' => 'admin',
+    ],
+    'juancarlosilim@iskolarngbayan.pup.edu.ph' => [
+        'name' => 'Juan Carlos I. Lim',
+        'role_mode' => 'admin',
+    ],
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -20,11 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $username = trim($_POST['pup_username'] ?? '');
         $email = strtolower(trim($_POST['pup_email'] ?? ''));
 
-        if (isset($otpBypassEmails[$email])) {
-            $resolvedName = $username !== '' ? $username : $otpBypassEmails[$email];
+        if (isset($otpBypassAccounts[$email])) {
+            $bypassCfg = $otpBypassAccounts[$email];
+            $resolvedName = $username !== '' ? $username : $bypassCfg['name'];
             $_SESSION['user_email'] = $email;
             $_SESSION['user_name'] = $resolvedName;
-            $_SESSION['role_mode'] = 'student';
+            $_SESSION['role_mode'] = $bypassCfg['role_mode'];
             unset($_SESSION['pending_otp']);
 
             header('Location: index.php');

@@ -175,5 +175,20 @@
         "suspended": false,
         "guidelines_accepted": true,
         "guidelines_accepted_at": "2026-12-11 10:05:38"
+    },
+    "userexample@iskolarngbayan.pup.edu.ph": {
+        "email": "userexample@iskolarngbayan.pup.edu.ph",
+        "username": "user",
+        "course": "",
+        "avatar": "",
+        "facebook": "",
+        "discord": "",
+        "instagram": "",
+        "other_platform": "",
+        "other_handle": "",
+        "rating_log": [],
+        "suspended": false,
+        "guidelines_accepted": true,
+        "guidelines_accepted_at": "2026-12-11 15:37:43"
     }
 }

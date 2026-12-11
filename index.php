@@ -861,6 +861,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     // Admin moderation actions (only runs if $isAdmin is true)
     if ($isAdmin && $action == 'admin_action') {
       $adminCmd = $_POST['admin_cmd'] ?? '';
+      $returnToPage = $_POST['return_page'] ?? 'admin';
+      if (!in_array($returnToPage, $allowedPages)) {
+        $returnToPage = 'admin';
+      }
 
       if ($adminCmd == 'dismiss_report') {
         $repId = $_POST['report_id'] ?? '';
@@ -871,6 +875,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
         writeJsonData($reportsFile, $reports);
         $notice = 'Report marked as resolved.';
+        $page = $returnToPage;
       } elseif ($adminCmd == 'reopen_report') {
         $repId = $_POST['report_id'] ?? '';
         foreach ($reports as $idx => $r) {
@@ -880,25 +885,31 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
         writeJsonData($reportsFile, $reports);
         $notice = 'Report reopened.';
+        $page = $returnToPage;
       } elseif ($adminCmd == 'remove_post') {
         $postId = $_POST['post_id'] ?? '';
         $reasonInput = trim($_POST['moderation_reason'] ?? '');
         if ($reasonInput === '') {
-          $reasonInput = 'Off-topic / Not a scrap material';
-        }
-        $updatedAny = false;
-        foreach ($listings as $idx => $item) {
-          if ($item['id'] == $postId) {
-            $listings[$idx]['hidden_by_admin'] = true;
-            $listings[$idx]['moderation_reason'] = $reasonInput;
-            $listings[$idx]['moderated_at'] = time();
-            $updatedAny = true;
+          $error = 'Please enter a required reason note before removing a post.';
+        } else {
+          $updatedAny = false;
+          foreach ($listings as $idx => $item) {
+            if ($item['id'] == $postId) {
+              $listings[$idx]['hidden_by_admin'] = true;
+              $listings[$idx]['moderation_reason'] = $reasonInput;
+              $listings[$idx]['moderated_at'] = time();
+              $updatedAny = true;
+              break;
+            }
+          }
+          if ($updatedAny) {
+            writeJsonData($dataFile, $listings);
+            $notice = 'Post removed from feed and flagged in the owner\'s Locker with your reason note.';
+          } else {
+            $error = 'Listing could not be found.';
           }
         }
-        if ($updatedAny) {
-          writeJsonData($dataFile, $listings);
-          $notice = 'Post removed from feed and flagged in the owner\'s Locker.';
-        }
+        $page = $returnToPage;
       } elseif ($adminCmd == 'restore_post') {
         $postId = $_POST['post_id'] ?? '';
         $restoredAny = false;
@@ -908,12 +919,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $listings[$idx]['moderation_reason'] = '';
             $listings[$idx]['moderated_at'] = null;
             $restoredAny = true;
+            break;
           }
         }
         if ($restoredAny) {
           writeJsonData($dataFile, $listings);
           $notice = 'Post restored to the Marketplace feed.';
         }
+        $page = $returnToPage;
       } elseif ($adminCmd == 'purge_post') {
         $postId = $_POST['post_id'] ?? '';
         foreach ($listings as $item) {
@@ -937,6 +950,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $currentUser = getProfileData($users, $userEmail, $userName);
         writeJsonData($dataFile, $listings);
         $notice = 'Listing permanently deleted.';
+        $page = $returnToPage;
       } elseif ($adminCmd == 'toggle_suspend') {
         $targetAcc = strtolower(trim($_POST['target_email'] ?? ''));
         if ($targetAcc != '') {
@@ -946,13 +960,24 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
           writeJsonData($usersFile, $users);
           $notice = $uData['suspended'] ? 'Account suspended.' : 'Account suspension lifted.';
         }
+        $page = $returnToPage;
       }
-      $page = 'admin';
     }
   }
 }
 
 $needsGuidelinesModal = empty($currentUser['guidelines_accepted']);
+
+// Group open post reports by post ID so authors can see active review notices in My Locker
+$openReportsByPost = [];
+foreach ($reports as $rep) {
+  if (($rep['target_type'] ?? '') === 'post' && ($rep['status'] ?? 'Open') === 'Open') {
+    $rPostId = trim((string)($rep['target_id'] ?? ''));
+    if ($rPostId !== '') {
+      $openReportsByPost[$rPostId][] = $rep;
+    }
+  }
+}
 
 // Gather locker counts, claimed items, and available programs for the filter dropdown
 $myItems = [];
@@ -1500,11 +1525,24 @@ $fallbackImage = 'data:image/svg+xml;utf8,' . rawurlencode(
       <section class="panel">
         <div class="details-topbar" style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
           <a href="index.php?page=marketplace" class="btn-light">&larr; Back to Marketplace</a>
-          <?php if ($selectedItem != null && !$isOwnPost && empty($selectedItem['hidden_by_admin'])): ?>
-            <button type="button" class="btn-danger" onclick="document.getElementById('reportPostBox').classList.toggle('is-hidden')">
-              Report Listing
-            </button>
-          <?php endif; ?>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <?php if ($selectedItem != null && $isAdmin && empty($selectedItem['hidden_by_admin'])): ?>
+              <button
+                type="button"
+                class="btn-danger open-admin-remove-modal-btn"
+                data-post-id="<?php echo htmlspecialchars($selectedItem['id']); ?>"
+                data-post-title="<?php echo htmlspecialchars($selectedItem['title']); ?>"
+                data-return-page="details"
+              >
+                Remove Post
+              </button>
+            <?php endif; ?>
+            <?php if ($selectedItem != null && !$isOwnPost && empty($selectedItem['hidden_by_admin'])): ?>
+              <button type="button" class="btn-outline-maroon" onclick="document.getElementById('reportPostBox').classList.toggle('is-hidden')">
+                Report Listing
+              </button>
+            <?php endif; ?>
+          </div>
         </div>
 
         <?php if ($selectedItem == null): ?>
@@ -2115,6 +2153,7 @@ $fallbackImage = 'data:image/svg+xml;utf8,' . rawurlencode(
                 $coverImg = (count($itemImages) > 0) ? $itemImages[0] : $fallbackImage;
                 $isHiddenByAdmin = !empty($item['hidden_by_admin']);
                 $modReason = trim((string)($item['moderation_reason'] ?? 'Off-topic / Not a scrap material'));
+                $itemOpenReports = $openReportsByPost[$item['id']] ?? [];
                 $isClaimed = ($item['status'] != 'Available');
                 $isDone = !empty($item['transaction_done']);
                 $isLocked = isPostLockedFromEdit($item);
@@ -2135,6 +2174,11 @@ $fallbackImage = 'data:image/svg+xml;utf8,' . rawurlencode(
                     <span class="type-label"><?php echo htmlspecialchars($item['type']); ?></span>
                     <?php if ($isHiddenByAdmin): ?>
                       <span class="status-chip chip-sold">Removed by Admin</span>
+                    <?php elseif (count($itemOpenReports) > 0): ?>
+                      <span class="status-chip chip-pending">Flagged for Review</span>
+                      <span class="status-chip <?php echo $isClaimed ? 'chip-sold' : 'chip-avail'; ?>">
+                        <?php echo htmlspecialchars($item['status']); ?>
+                      </span>
                     <?php else: ?>
                       <span class="status-chip <?php echo $isClaimed ? 'chip-sold' : 'chip-avail'; ?>">
                         <?php echo htmlspecialchars($item['status']); ?>
@@ -2156,6 +2200,17 @@ $fallbackImage = 'data:image/svg+xml;utf8,' . rawurlencode(
                       <?php endif; ?>
                       <div style="margin-top: 4px; font-size: 0.85rem; color: #6e4b4b;">
                         This post is hidden from the Marketplace and other students' profiles.
+                      </div>
+                    </div>
+                  <?php elseif (count($itemOpenReports) > 0): ?>
+                    <?php $latestRep = $itemOpenReports[0]; ?>
+                    <div class="claimer-box" style="border-left: 3px solid #b45309; background: #fffbeb;">
+                      <strong>Reported for Review:</strong> <?php echo htmlspecialchars($latestRep['reason'] ?? 'Community Guidelines Check'); ?>
+                      <?php if (!empty($latestRep['details'])): ?>
+                        <span>- "<?php echo htmlspecialchars($latestRep['details']); ?>"</span>
+                      <?php endif; ?>
+                      <div style="margin-top: 4px; font-size: 0.85rem; color: #78350f;">
+                        A moderator is reviewing this listing (<?php echo count($itemOpenReports); ?> open report<?php echo count($itemOpenReports) > 1 ? 's' : ''; ?>).
                       </div>
                     </div>
                   <?php endif; ?>
@@ -2419,6 +2474,13 @@ $fallbackImage = 'data:image/svg+xml;utf8,' . rawurlencode(
         $hiddenListings = array_values(array_filter($listings, function ($item) {
           return !empty($item['hidden_by_admin']);
         }));
+        $activeModListings = array_values(array_filter($listings, function ($item) use ($users) {
+          if (!empty($item['hidden_by_admin'])) {
+            return false;
+          }
+          $ownerProf = getProfileData($users, $item['owner_email'] ?? '', $item['posted_by'] ?? 'PUP Student');
+          return empty($ownerProf['suspended']);
+        }));
       ?>
       <section class="panel">
         <div class="section-head">
@@ -2426,7 +2488,7 @@ $fallbackImage = 'data:image/svg+xml;utf8,' . rawurlencode(
             <span class="badge-maroon">Moderation</span>
             <h2>Admin View</h2>
           </div>
-          <span class="count-tag"><?php echo count($reports); ?> report(s) &bull; <?php echo count($hiddenListings); ?> hidden</span>
+          <span class="count-tag"><?php echo count($reports); ?> report(s) &bull; <?php echo count($activeModListings); ?> active &bull; <?php echo count($hiddenListings); ?> hidden</span>
         </div>
 
         <h3 class="settings-subheading">Reports</h3>
@@ -2471,8 +2533,8 @@ $fallbackImage = 'data:image/svg+xml;utf8,' . rawurlencode(
                 $reportReason = trim((string)($rep['reason'] ?? ''));
                 $reportNote = trim((string)($rep['details'] ?? ''));
               ?>
-              <div class="locker-row">
-                <div class="locker-info">
+              <div class="locker-row" style="align-items: flex-start; gap: 18px;">
+                <div class="locker-info" style="flex: 1 1 auto; min-width: 0;">
                   <div class="locker-top-line">
                     <span class="type-label"><?php echo htmlspecialchars($targetType); ?></span>
                     <?php if ($reportReason !== ''): ?>
@@ -2508,55 +2570,113 @@ $fallbackImage = 'data:image/svg+xml;utf8,' . rawurlencode(
                   </p>
                 </div>
 
-                <div class="locker-controls">
-                  <?php if ($targetType === 'post'): ?>
-                    <?php if ($targetExists && !$targetIsHidden): ?>
-                      <a href="index.php?page=details&id=<?php echo urlencode($targetId); ?>" class="btn-outline-maroon">
-                        View Post
+                <div style="display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 250px; flex: 0 0 250px;">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <?php if ($targetType === 'post'): ?>
+                      <?php if ($targetExists && !$targetIsHidden): ?>
+                        <a href="index.php?page=details&id=<?php echo urlencode($targetId); ?>" class="btn-outline-maroon" style="white-space: nowrap; flex: 1; text-align: center;">
+                          View Post
+                        </a>
+                      <?php elseif ($targetExists && $targetIsHidden): ?>
+                        <span class="btn-light" style="opacity: 0.75; cursor: default; white-space: nowrap; flex: 1; text-align: center;">Hidden in Locker</span>
+                      <?php else: ?>
+                        <span class="btn-light" style="opacity: 0.65; cursor: default; white-space: nowrap; flex: 1; text-align: center;">Post Deleted</span>
+                      <?php endif; ?>
+                    <?php elseif ($targetType === 'account'): ?>
+                      <a href="index.php?page=profile&user=<?php echo urlencode($targetId); ?>" class="btn-outline-maroon" style="white-space: nowrap; flex: 1; text-align: center;">
+                        View Profile
                       </a>
-                    <?php elseif ($targetExists && $targetIsHidden): ?>
-                      <span class="btn-light" style="opacity: 0.75; cursor: default;">Hidden in Locker</span>
-                    <?php else: ?>
-                      <span class="btn-light" style="opacity: 0.65; cursor: default;">Post Deleted</span>
                     <?php endif; ?>
 
-                    <?php if ($targetExists && !$targetIsHidden): ?>
-                      <form method="POST" action="index.php?page=admin" data-confirm-title="Remove Reported Post" data-confirm-message="Hide this post from the Marketplace and notify the owner in My Locker?" data-confirm-btn="Yes, Remove Post">
+                    <?php if (($rep['status'] ?? 'Open') == 'Open'): ?>
+                      <form method="POST" action="index.php?page=admin" style="margin: 0; flex: 1;" data-confirm-title="Resolve Report" data-confirm-message="Are you sure you want to mark this report as resolved?" data-confirm-btn="Yes, Resolve">
                         <input type="hidden" name="action" value="admin_action">
-                        <input type="hidden" name="admin_cmd" value="remove_post">
-                        <input type="hidden" name="post_id" value="<?php echo htmlspecialchars($targetId); ?>">
-                        <input type="hidden" name="moderation_reason" value="<?php echo htmlspecialchars($reportReason !== '' ? $reportReason : 'Off-topic / Not a scrap material'); ?>">
-                        <button type="submit" class="btn-danger">Remove Post</button>
+                        <input type="hidden" name="admin_cmd" value="dismiss_report">
+                        <input type="hidden" name="report_id" value="<?php echo htmlspecialchars($rep['id']); ?>">
+                        <button type="submit" class="btn-light" style="white-space: nowrap; width: 100%;">Resolve</button>
+                      </form>
+                    <?php else: ?>
+                      <form method="POST" action="index.php?page=admin" style="margin: 0; flex: 1;" data-confirm-title="Reopen Report" data-confirm-message="Are you sure you want to reopen this report?" data-confirm-btn="Yes, Reopen">
+                        <input type="hidden" name="action" value="admin_action">
+                        <input type="hidden" name="admin_cmd" value="reopen_report">
+                        <input type="hidden" name="report_id" value="<?php echo htmlspecialchars($rep['id']); ?>">
+                        <button type="submit" class="btn-light" style="white-space: nowrap; width: 100%;">Reopen</button>
                       </form>
                     <?php endif; ?>
-                  <?php elseif ($targetType === 'account'): ?>
-                    <a href="index.php?page=profile&user=<?php echo urlencode($targetId); ?>" class="btn-outline-maroon">
-                      View Profile
-                    </a>
+                  </div>
 
-                    <form method="POST" action="index.php?page=admin" data-confirm-title="Toggle Account Suspension" data-confirm-message="Are you sure you want to change the suspension status for <?php echo htmlspecialchars($targetId); ?>?" data-confirm-btn="Yes, Confirm">
+                  <?php if ($targetType === 'post' && $targetExists && !$targetIsHidden): ?>
+                    <button
+                      type="button"
+                      class="btn-danger open-admin-remove-modal-btn"
+                      data-post-id="<?php echo htmlspecialchars($targetId); ?>"
+                      data-post-title="<?php echo htmlspecialchars($displayTitle); ?>"
+                      data-default-reason="<?php echo htmlspecialchars($reportReason !== '' ? $reportReason : 'Off-topic / Not a scrap material'); ?>"
+                      data-return-page="admin"
+                      style="white-space: nowrap; width: 100%;"
+                    >
+                      Remove Post
+                    </button>
+                  <?php elseif ($targetType === 'account'): ?>
+                    <form method="POST" action="index.php?page=admin" style="margin: 0;" data-confirm-title="Toggle Account Suspension" data-confirm-message="Are you sure you want to change the suspension status for <?php echo htmlspecialchars($targetId); ?>?" data-confirm-btn="Yes, Confirm">
                       <input type="hidden" name="action" value="admin_action">
                       <input type="hidden" name="admin_cmd" value="toggle_suspend">
                       <input type="hidden" name="target_email" value="<?php echo htmlspecialchars($targetId); ?>">
-                      <button type="submit" class="btn-danger">Toggle Suspend</button>
+                      <button type="submit" class="btn-danger" style="white-space: nowrap; width: 100%;">Toggle Suspend</button>
                     </form>
                   <?php endif; ?>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
 
-                  <?php if (($rep['status'] ?? 'Open') == 'Open'): ?>
-                    <form method="POST" action="index.php?page=admin" data-confirm-title="Resolve Report" data-confirm-message="Are you sure you want to mark this report as resolved?" data-confirm-btn="Yes, Resolve">
-                      <input type="hidden" name="action" value="admin_action">
-                      <input type="hidden" name="admin_cmd" value="dismiss_report">
-                      <input type="hidden" name="report_id" value="<?php echo htmlspecialchars($rep['id']); ?>">
-                      <button type="submit" class="btn-light">Resolve</button>
-                    </form>
-                  <?php else: ?>
-                    <form method="POST" action="index.php?page=admin" data-confirm-title="Reopen Report" data-confirm-message="Are you sure you want to reopen this report?" data-confirm-btn="Yes, Reopen">
-                      <input type="hidden" name="action" value="admin_action">
-                      <input type="hidden" name="admin_cmd" value="reopen_report">
-                      <input type="hidden" name="report_id" value="<?php echo htmlspecialchars($rep['id']); ?>">
-                      <button type="submit" class="btn-light">Reopen</button>
-                    </form>
-                  <?php endif; ?>
+        <h3 class="settings-subheading">Active Listings (<?php echo count($activeModListings); ?>)</h3>
+        <?php if (count($activeModListings) == 0): ?>
+          <div class="empty-box" style="margin-bottom: 24px;">
+            <p>No active listings available right now.</p>
+          </div>
+        <?php else: ?>
+          <div class="locker-list" style="margin-bottom: 24px;">
+            <?php foreach ($activeModListings as $aItem): ?>
+              <?php
+                $aImgs = getItemImages($aItem);
+                $aCover = (count($aImgs) > 0) ? $aImgs[0] : $fallbackImage;
+                $aSpot = !empty($aItem['meetup_spot']) ? $aItem['meetup_spot'] : 'PUP Main Building';
+              ?>
+              <div class="locker-row" style="align-items: flex-start; gap: 18px;">
+                <a href="index.php?page=details&amp;id=<?php echo urlencode($aItem['id']); ?>">
+                  <img src="<?php echo htmlspecialchars($aCover); ?>" alt="<?php echo htmlspecialchars($aItem['title']); ?>" class="locker-thumb">
+                </a>
+                <div class="locker-info" style="flex: 1 1 auto; min-width: 0;">
+                  <div class="locker-top-line">
+                    <span class="type-label"><?php echo htmlspecialchars($aItem['type'] ?? 'Listing'); ?></span>
+                    <span class="status-chip <?php echo (($aItem['status'] ?? 'Available') != 'Available') ? 'chip-sold' : 'chip-avail'; ?>">
+                      <?php echo htmlspecialchars($aItem['status'] ?? 'Available'); ?>
+                    </span>
+                  </div>
+                  <h3>
+                    <a href="index.php?page=details&amp;id=<?php echo urlencode($aItem['id']); ?>" class="card-title-link">
+                      <?php echo htmlspecialchars($aItem['title']); ?>
+                    </a>
+                  </h3>
+                  <p>
+                    <strong>Owner:</strong> <?php echo htmlspecialchars($aItem['posted_by'] ?? 'PUP Student'); ?>
+                    (<?php echo htmlspecialchars($aItem['owner_email'] ?? ''); ?>) &bull; <?php echo htmlspecialchars($aSpot); ?>
+                  </p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex: 0 0 auto;">
+                  <a href="index.php?page=details&amp;id=<?php echo urlencode($aItem['id']); ?>" class="btn-outline-maroon" style="white-space: nowrap;">View Post</a>
+                  <button
+                    type="button"
+                    class="btn-danger open-admin-remove-modal-btn"
+                    data-post-id="<?php echo htmlspecialchars($aItem['id']); ?>"
+                    data-post-title="<?php echo htmlspecialchars($aItem['title']); ?>"
+                    data-return-page="admin"
+                    style="white-space: nowrap;"
+                  >
+                    Remove Post
+                  </button>
                 </div>
               </div>
             <?php endforeach; ?>
@@ -2634,6 +2754,55 @@ $fallbackImage = 'data:image/svg+xml;utf8,' . rawurlencode(
       </section>
     <?php endif; ?>
   </main>
+
+  <?php if ($isAdmin): ?>
+    <!-- Admin Remove Post Reason Modal -->
+    <div id="adminRemovePostModal" class="themed-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="adminRemoveModalTitle">
+      <div class="themed-modal-card" style="max-width: 480px;">
+        <div class="scrap-modal-head">
+          <div>
+            <span class="badge-maroon" style="margin-bottom: 6px;">Admin Moderation</span>
+            <h3 id="adminRemoveModalTitle">Remove Listing</h3>
+            <p class="scrap-modal-sub" id="adminRemovePostSubtitle">Provide a reason note for hiding this listing.</p>
+          </div>
+          <button type="button" id="closeAdminRemoveModalBtn" class="scrap-close-btn" aria-label="Close Remove Post Modal">&times;</button>
+        </div>
+
+        <form method="POST" action="index.php?page=<?php echo htmlspecialchars($page); ?><?php echo ($page === 'details' && isset($_GET['id'])) ? '&amp;id=' . urlencode($_GET['id']) : ''; ?>" id="adminRemovePostForm">
+          <input type="hidden" name="action" value="admin_action">
+          <input type="hidden" name="admin_cmd" value="remove_post">
+          <input type="hidden" name="post_id" id="adminRemovePostId" value="">
+          <input type="hidden" name="return_page" id="adminRemoveReturnPage" value="<?php echo htmlspecialchars($page); ?>">
+
+          <label for="adminPresetReasonSelect">
+            Quick Reason Preset
+            <select id="adminPresetReasonSelect">
+              <option value="">-- Choose a preset or type below --</option>
+              <?php foreach ($moderationReasons as $mReason): ?>
+                <option value="<?php echo htmlspecialchars($mReason); ?>"><?php echo htmlspecialchars($mReason); ?></option>
+              <?php endforeach; ?>
+            </select>
+          </label>
+
+          <label for="adminModReasonInput">
+            Reason Note <span class="req-star">*</span>
+            <textarea
+              name="moderation_reason"
+              id="adminModReasonInput"
+              rows="3"
+              placeholder="Explain why this listing is being removed from the feed..."
+              required
+            ></textarea>
+          </label>
+
+          <div class="scrap-modal-footer">
+            <button type="button" id="cancelAdminRemoveModalBtn" class="btn-light">Cancel</button>
+            <button type="submit" class="btn-danger">Confirm Remove Post</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  <?php endif; ?>
 
   <?php if ($notice != ''): ?>
     <!-- Centered Notice Popup Modal -->
@@ -2809,6 +2978,71 @@ $fallbackImage = 'data:image/svg+xml;utf8,' . rawurlencode(
 
   <script src="app.js"></script>
   <script>
+    const adminRemoveModal = document.getElementById('adminRemovePostModal');
+    const closeAdminRemoveModalBtn = document.getElementById('closeAdminRemoveModalBtn');
+    const cancelAdminRemoveModalBtn = document.getElementById('cancelAdminRemoveModalBtn');
+    const adminRemovePostId = document.getElementById('adminRemovePostId');
+    const adminRemoveReturnPage = document.getElementById('adminRemoveReturnPage');
+    const adminRemovePostSubtitle = document.getElementById('adminRemovePostSubtitle');
+    const adminPresetReasonSelect = document.getElementById('adminPresetReasonSelect');
+    const adminModReasonInput = document.getElementById('adminModReasonInput');
+
+    function closeAdminRemoveModal() {
+      if (adminRemoveModal) {
+        adminRemoveModal.classList.add('is-hidden');
+      }
+    }
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('.open-admin-remove-modal-btn');
+      if (!btn || !adminRemoveModal) return;
+
+      const postId = btn.dataset.postId || '';
+      const postTitle = btn.dataset.postTitle || 'this listing';
+      const defaultReason = btn.dataset.defaultReason || '';
+      const returnPage = btn.dataset.returnPage || 'admin';
+
+      if (adminRemovePostId) adminRemovePostId.value = postId;
+      if (adminRemoveReturnPage) adminRemoveReturnPage.value = returnPage;
+      if (adminRemovePostSubtitle) {
+        adminRemovePostSubtitle.textContent = 'Listing: "' + postTitle + '" — enter a required reason note.';
+      }
+      if (adminPresetReasonSelect) {
+        adminPresetReasonSelect.value = '';
+      }
+      if (adminModReasonInput) {
+        adminModReasonInput.value = defaultReason;
+      }
+
+      adminRemoveModal.classList.remove('is-hidden');
+      if (adminModReasonInput) {
+        setTimeout(function () { adminModReasonInput.focus(); }, 20);
+      }
+    });
+
+    if (adminPresetReasonSelect && adminModReasonInput) {
+      adminPresetReasonSelect.addEventListener('change', function () {
+        if (this.value !== '') {
+          adminModReasonInput.value = this.value;
+          adminModReasonInput.focus();
+        }
+      });
+    }
+
+    if (closeAdminRemoveModalBtn) {
+      closeAdminRemoveModalBtn.addEventListener('click', closeAdminRemoveModal);
+    }
+    if (cancelAdminRemoveModalBtn) {
+      cancelAdminRemoveModalBtn.addEventListener('click', closeAdminRemoveModal);
+    }
+    if (adminRemoveModal) {
+      adminRemoveModal.addEventListener('click', function (e) {
+        if (e.target === adminRemoveModal) {
+          closeAdminRemoveModal();
+        }
+      });
+    }
+
     const noticePopupModal = document.getElementById('noticePopupModal');
     const closeNoticePopupBtn = document.getElementById('closeNoticePopupBtn');
     const okNoticePopupBtn = document.getElementById('okNoticePopupBtn');

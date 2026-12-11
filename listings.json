@@ -1,0 +1,197 @@
+[
+    {
+        "id": "item_6b1bda581f652",
+        "title": "Ethernet Cable",
+        "description": "The cable is around 1 or 2 meters long I think. I will send other photos in private if needed. It is actually brand new because we weren't able to use it.",
+        "type": "For Trade",
+        "offer": "Swap with 1/2 Illustration board (or 50 PHP)",
+        "meetup_spot": "PUP Main Building",
+        "tags": [
+            "RJ45 / Ethernet",
+            "Brand New"
+        ],
+        "status": "Available",
+        "posted_by": "lim",
+        "owner_email": "juancarlosilim@iskolarngbayan.pup.edu.ph",
+        "claimed_by": "",
+        "transaction_done": false,
+        "buyer_rating": null,
+        "hidden_from_buyer_history": false,
+        "hidden_by_admin": false,
+        "moderation_reason": "",
+        "moderated_at": null,
+        "created_at": 1796987480,
+        "images": [
+            "uploads/scrap_6b1bda581ef56_0.png"
+        ]
+    },
+    {
+        "id": "item_board_01",
+        "title": "1/2 Illustration Board (3 pcs, White)",
+        "description": "Leftover boards from drafting plates. Clean edges with slight corner wear on one sheet. Can meet near PUP Main Building in the afternoon.",
+        "type": "Budget Sell",
+        "offer": "PHP 75 for all 3",
+        "meetup_spot": "PUP Main Building",
+        "tags": [
+            "Illustration Board",
+            "Slightly Used"
+        ],
+        "status": "Available",
+        "posted_by": "Camille Reyes",
+        "owner_email": "camille.reyes@iskolarngbayan.pup.edu.ph",
+        "claimed_by": "",
+        "transaction_done": false,
+        "buyer_rating": null,
+        "hidden_from_buyer_history": false,
+        "created_at": 1796950000,
+        "images": [
+            "uploads/illusBoard.png"
+        ]
+    },
+    {
+        "id": "item_breadboard_02",
+        "title": "Solderless Breadboard + Jumper Wires Kit",
+        "description": "Extra 830-point breadboard and jumper leads left over from a lab activity. All tie points hold components snugly with no loose rails. Available for quick swap around CEA.",
+        "type": "For Trade",
+        "offer": "Swap for RJ45 connectors or 10k ohm resistors",
+        "meetup_spot": "CEA / Engineering Bldg.",
+        "tags": [
+            "Breadboard Parts",
+            "Cables / Wires",
+            "Slightly Used"
+        ],
+        "status": "Available",
+        "posted_by": "Marco Villanueva",
+        "owner_email": "marco.villanueva@iskolarngbayan.pup.edu.ph",
+        "claimed_by": "",
+        "transaction_done": false,
+        "buyer_rating": null,
+        "hidden_from_buyer_history": false,
+        "created_at": 1796800000,
+        "images": [
+            "uploads/Breadboard.jpe",
+            "uploads/wirekit.png"
+        ]
+    },
+    {
+        "id": "item_sintra_03",
+        "title": "3mm Black Sintra Board Cutouts & Strips",
+        "description": "Excess cut pieces from a booth and exhibit backdrop build. Good for small signage, mounts, or model bases around PUP Lagoon.",
+        "type": "Freebie",
+        "offer": "Free to fellow students",
+        "meetup_spot": "PUP Lagoon",
+        "tags": [
+            "Foam / Sintra",
+            "Slightly Used"
+        ],
+        "status": "Available",
+        "posted_by": "Bianca Mendoza",
+        "owner_email": "bianca.mendoza@iskolarngbayan.pup.edu.ph",
+        "claimed_by": "",
+        "transaction_done": false,
+        "buyer_rating": null,
+        "hidden_from_buyer_history": false,
+        "created_at": 1796500000,
+        "images": [
+            "uploads/sintra.jpe"
+        ]
+    },
+    {
+        "id": "item_rj45_04",
+        "title": "Cat6 Cable Cutoffs + RJ45 Connectors",
+        "description": "Spare straight-through cable lengths and RJ45 modular plugs left over from a cabling activity. Tested cleanly on a cable tester before packing up. Flexible meetup near CDR or Main.",
+        "type": "For Trade",
+        "offer": "Trade for craft cutter blades or snack",
+        "meetup_spot": "Charlie del Rosario Bldg (CDR)",
+        "tags": [
+            "RJ45 / Ethernet",
+            "Cables / Wires",
+            "Slightly Used"
+        ],
+        "status": "Available",
+        "posted_by": "Rina Santos",
+        "owner_email": "rina.santos@iskolarngbayan.pup.edu.ph",
+        "claimed_by": "",
+        "transaction_done": false,
+        "buyer_rating": null,
+        "hidden_from_buyer_history": false,
+        "created_at": 1796100000,
+        "images": [
+            "uploads/cat6.png",
+            "uploads/rj45.png"
+        ]
+    },
+    {
+        "id": "item_plywood_05",
+        "title": "6mm Plywood Offcuts & Acrylic Paint Set",
+        "description": "Sturdy plywood offcuts and acrylic tubes from a group prop and display build. Most tubes are over half full and the wood panels are flat and dry.",
+        "type": "Budget Sell",
+        "offer": "PHP 120",
+        "meetup_spot": "COC / Communication Bldg.",
+        "tags": [
+            "Wood / Plywood",
+            "Acrylic / Paint",
+            "Slightly Used"
+        ],
+        "status": "Available",
+        "posted_by": "Paolo Navarro",
+        "owner_email": "paolo.navarro@iskolarngbayan.pup.edu.ph",
+        "claimed_by": "",
+        "transaction_done": false,
+        "buyer_rating": null,
+        "hidden_from_buyer_history": false,
+        "created_at": 1795600000,
+        "images": [
+            "uploads/plywood.png",
+            "uploads/acrylics.jpe"
+        ]
+    },
+    {
+        "id": "item_foam_06",
+        "title": "5mm White Foam Board Sheet (Unused)",
+        "description": "Brand new extra sheet bought for group presentation mounting that was not needed. Kept flat inside a portfolio bag with no creases.",
+        "type": "Budget Sell",
+        "offer": "PHP 90",
+        "meetup_spot": "Other / Flexible on Campus",
+        "tags": [
+            "Foam / Sintra",
+            "Brand New"
+        ],
+        "status": "Available",
+        "posted_by": "Tricia Aquino",
+        "owner_email": "tricia.aquino@iskolarngbayan.pup.edu.ph",
+        "claimed_by": "",
+        "transaction_done": false,
+        "buyer_rating": null,
+        "hidden_from_buyer_history": false,
+        "created_at": 1795000000,
+        "images": [
+            "uploads/foamboard.png"
+        ]
+    },
+    {
+        "id": "item_troll_07",
+        "title": "Hi looking for kadate (1 pc, emotional support only)",
+        "description": "No actual scrap materials here, just looking for kadate around campus so I don't eat lunch alone at the Lagoon. Must be tolerant of bad jokes and sudden thesis panic.",
+        "type": "For Trade",
+        "offer": "Trade offer kiss (or one iced coffee)",
+        "meetup_spot": "PUP Lagoon",
+        "tags": [
+            "Slightly Used"
+        ],
+        "status": "Available",
+        "posted_by": "Anon Isko",
+        "owner_email": "sharmainemariecruz@iskolarngbayan.pup.edu.ph",
+        "claimed_by": "",
+        "transaction_done": false,
+        "buyer_rating": null,
+        "hidden_from_buyer_history": false,
+        "created_at": 1735689600,
+        "images": [
+            "uploads/sharmaine.jpe"
+        ],
+        "hidden_by_admin": false,
+        "moderation_reason": "",
+        "moderated_at": null
+    }
+]

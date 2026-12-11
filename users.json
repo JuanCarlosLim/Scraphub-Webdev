@@ -1,0 +1,179 @@
+{
+    "camille.reyes@iskolarngbayan.pup.edu.ph": {
+        "email": "camille.reyes@iskolarngbayan.pup.edu.ph",
+        "username": "Camille Reyes",
+        "course": "BS Arch",
+        "avatar": "",
+        "facebook": "fb.com/camillereyes.pup",
+        "discord": "@camille_r",
+        "instagram": "@camille.creates",
+        "other_platform": "",
+        "other_handle": "",
+        "rating_log": {
+            "past_board_01": 5,
+            "past_board_02": 5
+        },
+        "suspended": false
+    },
+    "marco.villanueva@iskolarngbayan.pup.edu.ph": {
+        "email": "marco.villanueva@iskolarngbayan.pup.edu.ph",
+        "username": "Marco Villanueva",
+        "course": "BSECE",
+        "avatar": "",
+        "facebook": "fb.com/marcovillanueva",
+        "discord": "@marco_ece",
+        "instagram": "@marco.builds",
+        "other_platform": "",
+        "other_handle": "",
+        "rating_log": {
+            "past_breadboard_01": 5,
+            "past_breadboard_02": 4,
+            "past_breadboard_03": 4
+        },
+        "suspended": false
+    },
+    "bianca.mendoza@iskolarngbayan.pup.edu.ph": {
+        "email": "bianca.mendoza@iskolarngbayan.pup.edu.ph",
+        "username": "Bianca Mendoza",
+        "course": "BSIT",
+        "avatar": "",
+        "facebook": "fb.com/biancamendoza",
+        "discord": "@bianca_m",
+        "instagram": "@biancamendoza",
+        "other_platform": "",
+        "other_handle": "",
+        "rating_log": {
+            "past_sintra_01": 4,
+            "past_sintra_02": 3
+        },
+        "suspended": false
+    },
+    "rina.santos@iskolarngbayan.pup.edu.ph": {
+        "email": "rina.santos@iskolarngbayan.pup.edu.ph",
+        "username": "Rina Santos",
+        "course": "BFA",
+        "avatar": "",
+        "facebook": "fb.com/rinasantos.art",
+        "discord": "@rina_draws",
+        "instagram": "@rina.sketch",
+        "other_platform": "",
+        "other_handle": "",
+        "rating_log": {
+            "past_rj45_01": 3,
+            "past_rj45_02": 2
+        },
+        "suspended": false
+    },
+    "paolo.navarro@iskolarngbayan.pup.edu.ph": {
+        "email": "paolo.navarro@iskolarngbayan.pup.edu.ph",
+        "username": "Paolo Navarro",
+        "course": "BACR",
+        "avatar": "",
+        "facebook": "fb.com/paolonavarro",
+        "discord": "@paolo_media",
+        "instagram": "@paolo.frames",
+        "other_platform": "",
+        "other_handle": "",
+        "rating_log": {
+            "past_plywood_01": 4
+        },
+        "suspended": false
+    },
+    "tricia.aquino@iskolarngbayan.pup.edu.ph": {
+        "email": "tricia.aquino@iskolarngbayan.pup.edu.ph",
+        "username": "Tricia Aquino",
+        "course": "BSBA",
+        "avatar": "",
+        "facebook": "fb.com/triciaaquino",
+        "discord": "@tricia_a",
+        "instagram": "@tricia.aquino",
+        "other_platform": "",
+        "other_handle": "",
+        "rating_log": [],
+        "suspended": false
+    },
+    "juan@iskolarngbayan.pup.edu.ph": {
+        "email": "juan@iskolarngbayan.pup.edu.ph",
+        "username": "lim",
+        "course": "BSIT",
+        "avatar": "uploads/avatars/avatar_89cc5db125a370f6b8bbd332160d01ed_1796745101.jpg",
+        "facebook": "",
+        "discord": "",
+        "instagram": "",
+        "other_platform": "Telegram",
+        "other_handle": "099999999",
+        "rating_log": [],
+        "suspended": false,
+        "guidelines_accepted": true,
+        "guidelines_accepted_at": "2026-12-09 12:08:49"
+    },
+    "admin@iskolarngbayan.pup.edu.ph": {
+        "email": "admin@iskolarngbayan.pup.edu.ph",
+        "username": "admin",
+        "course": "",
+        "avatar": "",
+        "facebook": "",
+        "discord": "",
+        "instagram": "",
+        "other_platform": "",
+        "other_handle": "",
+        "rating_log": [],
+        "suspended": false
+    },
+    "wad@iskolarngbayan.pup.edu.ph": {
+        "email": "wad@iskolarngbayan.pup.edu.ph",
+        "username": "wad",
+        "course": "",
+        "avatar": "",
+        "facebook": "",
+        "discord": "",
+        "instagram": "",
+        "other_platform": "",
+        "other_handle": "",
+        "rating_log": [],
+        "suspended": false
+    },
+    "emerit@iskolarngbayan.pup.edu.ph": {
+        "email": "emerit@iskolarngbayan.pup.edu.ph",
+        "username": "emerit",
+        "course": "",
+        "avatar": "",
+        "facebook": "",
+        "discord": "",
+        "instagram": "",
+        "other_platform": "",
+        "other_handle": "",
+        "rating_log": [],
+        "suspended": false
+    },
+    "juancarlosilim@iskolarngbayan.pup.edu.ph": {
+        "email": "juancarlosilim@iskolarngbayan.pup.edu.ph",
+        "username": "lim",
+        "course": "BSIT",
+        "avatar": "",
+        "facebook": "",
+        "discord": "",
+        "instagram": "@limInsta",
+        "other_platform": "",
+        "other_handle": "",
+        "rating_log": [],
+        "suspended": false,
+        "guidelines_accepted": true,
+        "guidelines_accepted_at": "2026-12-10 14:07:13"
+    },
+    "sharmainemariecruz@iskolarngbayan.pup.edu.ph": {
+        "email": "sharmainemariecruz@iskolarngbayan.pup.edu.ph",
+        "username": "hehe",
+        "course": "",
+        "avatar": "",
+        "facebook": "",
+        "discord": "",
+        "instagram": "",
+        "other_platform": "",
+        "other_handle": "",
+        "rating_log": [],
+        "suspended": false,
+        "guidelines_accepted": true,
+        "guidelines_accepted_at": "2026-12-11 10:05:38"
+    }
+}

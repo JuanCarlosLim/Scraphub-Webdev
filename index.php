@@ -351,7 +351,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $users[$userEmail] = $currentUser;
     writeJsonData($usersFile, $users);
     $notice = 'Community Guidelines accepted. Welcome to ScrapHub!';
-  } elseif ($currentUser['suspended'] && in_array($action, ['create_post', 'update_post', 'claim_item', 'unclaim_item', 'mark_transaction_done', 'submit_rating', 'delete_history_item'])) {
+  } elseif ($currentUser['suspended'] && in_array($action, ['create_post', 'update_post', 'claim_item', 'unclaim_item', 'reopen_post', 'mark_transaction_done', 'submit_rating', 'delete_history_item'])) {
     $error = 'Your account is currently suspended by website moderators.';
   } else {
 
@@ -616,6 +616,41 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
       if (isset($_POST['return_to']) && $_POST['return_to'] == 'details') {
         header('Location: index.php?page=details&id=' . urlencode($itemId));
         exit;
+      }
+      $page = 'locker';
+    }
+
+    // Seller reopens a claimed, unfinished post back to Available
+    if ($action == 'reopen_post') {
+      $itemId = $_POST['item_id'] ?? '';
+      $reopenedNow = false;
+
+      foreach ($listings as $index => $item) {
+        if ($item['id'] == $itemId && strtolower($item['owner_email'] ?? '') == $userEmail) {
+          if (!empty($item['hidden_by_admin'])) {
+            $error = 'Hidden listings cannot be reopened.';
+            break;
+          }
+          if (!empty($item['transaction_done']) || (($item['status'] ?? '') !== 'Claimed')) {
+            $error = 'Only active, unfinished claimed posts can be reopened.';
+            break;
+          }
+
+          $listings[$index]['status'] = 'Available';
+          $listings[$index]['claimed_by'] = '';
+          $listings[$index]['transaction_done'] = false;
+          $listings[$index]['buyer_rating'] = null;
+          $listings[$index]['hidden_from_buyer_history'] = false;
+          $reopenedNow = true;
+          break;
+        }
+      }
+
+      if ($reopenedNow) {
+        writeJsonData($dataFile, $listings);
+        $notice = 'Post reopened and returned to Available on the Marketplace.';
+      } elseif ($error == '') {
+        $error = 'Unable to reopen this post.';
       }
       $page = 'locker';
     }
@@ -2255,6 +2290,14 @@ $fallbackImage = 'data:image/svg+xml;utf8,' . rawurlencode(
                   <?php if (!$isHiddenByAdmin): ?>
                     <?php if (!$isLocked): ?>
                       <a href="<?php echo $editUrl; ?>" class="btn-light">Edit</a>
+                    <?php endif; ?>
+
+                    <?php if ($isClaimed && !$isDone): ?>
+                      <form method="POST" action="index.php?page=locker" data-confirm-title="Reopen Post" data-confirm-message="Reopen this listing as Available and release the current claim?" data-confirm-btn="Reopen Post">
+                        <input type="hidden" name="action" value="reopen_post">
+                        <input type="hidden" name="item_id" value="<?php echo htmlspecialchars($item['id']); ?>">
+                        <button type="submit" class="btn-outline-maroon">Reopen Post</button>
+                      </form>
                     <?php endif; ?>
 
                     <?php if ($claimerEmail != '' && !$isDone): ?>

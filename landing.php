@@ -18,6 +18,10 @@ $otpBypassAccounts = [
         'name' => 'Juan Carlos I. Lim',
         'role_mode' => 'admin',
     ],
+    'sharmainemariecruz@iskolarngbayan.pup.edu.ph' => [
+        'name' => 'Sharmaine',
+        'role_mode' => 'student',
+    ],
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
